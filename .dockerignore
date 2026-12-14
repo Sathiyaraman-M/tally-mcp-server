@@ -1,0 +1,8 @@
+# Only the reviewed runtime and dependency manifests belong in the context.
+**
+!Dockerfile
+!.dockerignore
+!package.json
+!package-lock.json
+!dist/
+!dist/**
