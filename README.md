@@ -27,6 +27,16 @@ Last updated: version **7.14** [29-Nov-2026]
 
 Refer docs/CHANGELOG.md for details
 
+## Build from source
+From a checkout of this fork, with Node.js 24:
+```sh
+npm ci --ignore-scripts
+npm run build
+```
+The build generates `dist/` locally; it is not checked in. To build and run the
+Streamable HTTP server in Docker, see [Docker Desktop setup](docs/docker-desktop.md).
+Prebuilt release downloads do not require this step.
+
 ## Contact
 Project developed & maintained by:
 

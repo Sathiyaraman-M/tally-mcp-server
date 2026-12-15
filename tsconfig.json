@@ -10,12 +10,10 @@
             "emscripten"
         ],
         "strict": true,
+        "noEmitOnError": true,
         "sourceMap": true
     },
     "include": [
-        "./**/*"
-    ],
-    "exclude": [
-        "./node_modules"
+        "src/**/*"
     ]
 }

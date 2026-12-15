@@ -1,9 +1,10 @@
-# Only the reviewed runtime and dependency manifests belong in the context.
+# Only build inputs and required runtime assets belong in the context.
 **
 !Dockerfile
 !.dockerignore
 !package.json
 !package-lock.json
-!dist/
-!dist/**
+!tsconfig.json
+!src/
+!src/**
 !authorize.html

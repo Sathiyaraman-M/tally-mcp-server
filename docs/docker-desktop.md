@@ -1,6 +1,8 @@
 # Run the MCP server with Docker Desktop
 
-From the repository root, with Docker Desktop running Linux containers:
+From the repository root, with Docker Desktop running Linux containers.
+Docker compiles TypeScript in a build stage; the runtime image contains only
+compiled output, production dependencies, and the OAuth login page.
 
 ```powershell
 docker build -t tally-mcp-server:http .
