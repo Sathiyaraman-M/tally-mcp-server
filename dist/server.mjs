@@ -43,31 +43,23 @@ setInterval(() => {
         }
     }
 }, 60000); // Run every minute
-// Handle POST requests for client-to-server communication
-const handleMcpRequest = async (req, res) => {
-    const handleUnauthorized = () => {
-        res.status(401).json({
+// Require a valid OAuth token for every Streamable HTTP request.
+app.use('/mcp', (req, res, next) => {
+    const match = /^Bearer ([^\s]+)$/i.exec(req.get('Authorization') || '');
+    const tokenData = match ? accessTokens[match[1]] : undefined;
+    if (!tokenData || tokenData.expires_at <= Date.now()) {
+        const resourceMetadata = new URL('/.well-known/oauth-protected-resource/mcp', mcpDomain);
+        res.set('WWW-Authenticate', `Bearer resource_metadata="${resourceMetadata.href}"`);
+        return res.status(401).json({
             jsonrpc: '2.0',
-            error: {
-                code: -32000,
-                message: 'Unauthorized: No valid authentication token provided',
-            },
+            error: { code: -32000, message: 'Unauthorized: No valid authentication token provided' },
             id: null,
         });
-    };
-    // Check for authentication header Bearer
-    const authHeader = req.headers['authorization'];
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        handleUnauthorized();
-        return;
     }
-    // Extract and validate token
-    const token = authHeader.split(' ')[1];
-    const tokenData = accessTokens[token];
-    if (!tokenData || tokenData.expires_at <= Date.now()) {
-        handleUnauthorized();
-        return;
-    }
+    next();
+});
+// Handle POST requests for client-to-server communication
+const handleMcpRequest = async (req, res) => {
     // Check for existing session ID
     const sessionId = req.headers['mcp-session-id'];
     let transport;

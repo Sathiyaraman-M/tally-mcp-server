@@ -3,31 +3,29 @@
 From the repository root, with Docker Desktop running Linux containers:
 
 ```powershell
-docker build -t tally-mcp-server:local .
+docker build -t tally-mcp-server:http .
+# Test-only random password for this local container:
+$env:PASSWORD = [guid]::NewGuid().ToString("N")
+docker run --rm -d --name tally-mcp-http-test -e PASSWORD -p 127.0.0.1:3000:3000 tally-mcp-server:http
+# After the local test:
+# docker stop tally-mcp-http-test
+# Remove-Item Env:PASSWORD
 ```
 
-This image uses MCP over standard input/output, not HTTP. Configure your
-desktop MCP client to launch it. Do not add a TTY (`-t`) or publish a port.
+The Docker image uses Streamable HTTP. On the same machine as Docker, point
+an OAuth-capable MCP client at `http://localhost:3000/mcp`. When it opens the
+browser login, use the value of `$env:PASSWORD`; do not put that password in
+the client configuration. If you change the host-side port, set
+`MCP_DOMAIN` to the new origin (without `/mcp`) at container startup.
 
-```json
-{
-  "mcpServers": {
-    "tally-demo": {
-      "command": "docker",
-      "args": ["run", "--rm", "-i", "--network", "none", "tally-mcp-server:local"]
-    }
-  }
-}
-```
-
-The client can initialize and list tools without connecting to Tally.
-`--network none` makes this a smoke test only: queries that need Tally will
-not work. The container is created per client session and removed at exit.
-
-The image defaults to `BLOCK_WRITE=1`, which disables voucher and ledger
-writes and master deletion. It is not a read-only security boundary:
+Keep the port bound to loopback. The container requires a non-default
+password and defaults to `BLOCK_WRITE=1`. This disables voucher and ledger
+writes and master deletion, but is not a read-only security boundary:
 `set-company` and `set-period` remain available, and reports can contain
-sensitive records. If you later test actual queries, use a dummy company
-with live books closed. The container's localhost is not the Windows
-host; a separately configured network and Tally endpoint are needed.
-No local `.env` file or credentials are included in the image.
+sensitive records. Leave Tally disconnected when testing OAuth or listing
+tools, and use only a dummy company for any later data tests. Do not treat
+this local test setup as an internet-ready deployment.
+
+The upstream non-Docker stdio entry point is unchanged. The existing
+`tally-mcp-server:local` image and Codex configuration are not replaced by
+the commands above.
